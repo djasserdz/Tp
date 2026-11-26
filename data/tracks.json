@@ -1,0 +1,23 @@
+{
+  "AI": {
+    "admission": {
+      "min_gpa": 12, "min_math": 12, "min_programming": 10,
+      "required_courses": ["linear_algebra"]
+    },
+    "fit": { "min_math": 14, "min_algorithms": 13, "min_interest": 7 }
+  },
+  "SE": {
+    "admission": {
+      "min_gpa": 11, "min_programming": 12,
+      "required_courses": ["oop"]
+    },
+    "fit": { "min_programming": 14, "min_algorithms": 12, "min_teamwork": 10, "min_interest": 7 }
+  },
+  "SEC": {
+    "admission": {
+      "min_gpa": 11, "min_networking": 10, "min_programming": 10,
+      "required_courses": ["os"]
+    },
+    "fit": { "min_networking": 13, "min_programming": 12, "min_interest": 7 }
+  }
+}

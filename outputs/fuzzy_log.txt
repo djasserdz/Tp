@@ -1,0 +1,73 @@
+coverage gaps: 0
+
+=== S01 Djasser (Strong all-round)
+  AI  score= 84.5 (high)  rules=[('R1', 1.0, 'high'), ('R2', 1.0, 'high')]
+  SE  score= 84.5 (high)  rules=[('R1', 1.0, 'high'), ('R2', 1.0, 'high')]
+  SEC score= 67.6 (high)  rules=[('R3', 0.5, 'medium'), ('R9', 0.5, 'high'), ('R10', 0.5, 'medium'), ('R11', 0.5, 'medium')]
+  -> best track: AI/SE
+
+=== S02 Mohamed (Strong grades, missing interest data)
+  AI  score= 70.8 (high) [imputed: ['interest_ai']]  rules=[('R9', 1.0, 'high'), ('R10', 1.0, 'medium')]
+  SE  score= 70.8 (high) [imputed: ['interest_se']]  rules=[('R9', 1.0, 'high'), ('R10', 1.0, 'medium')]
+  SEC score= 60.2 (medium) [imputed: ['interest_sec']]  rules=[('R9', 0.25, 'high'), ('R10', 0.25, 'medium'), ('R11', 0.75, 'medium')]
+  -> best track: AI/SE
+
+=== S03 Abdou (Borderline grades)
+  AI  score= 60.2 (medium)  rules=[('R1', 0.25, 'high'), ('R2', 0.25, 'high'), ('R4', 0.75, 'medium'), ('R5', 0.5, 'medium'), ('R9', 0.25, 'high'), ('R10', 0.25, 'medium'), ('R11', 0.75, 'medium')]
+  SE  score= 67.6 (high)  rules=[('R1', 0.25, 'high'), ('R2', 0.5, 'high'), ('R4', 0.5, 'medium'), ('R5', 0.5, 'medium'), ('R9', 0.25, 'high'), ('R10', 0.5, 'medium'), ('R11', 0.5, 'medium')]
+  SEC score= 50.0 (medium)  rules=[('R4', 0.5, 'medium'), ('R5', 0.5, 'medium'), ('R11', 1.0, 'medium')]
+  -> best track: SE
+
+=== S04 hichem (Great coder, weak math)
+  AI  score= 25.0 (low)  rules=[('R5', 0.25, 'medium'), ('R6', 0.75, 'low'), ('R11', 0.25, 'medium')]
+  SE  score= 84.5 (high)  rules=[('R1', 1.0, 'high'), ('R2', 1.0, 'high')]
+  SEC score= 39.8 (low)  rules=[('R6', 0.25, 'low'), ('R11', 0.75, 'medium')]
+  -> best track: SE
+
+=== S05 doudou (Networking strong, security interest)
+  AI  score= 50.0 (medium)  rules=[('R4', 1.0, 'medium'), ('R11', 1.0, 'medium')]
+  SE  score= 50.0 (medium)  rules=[('R3', 0.25, 'medium'), ('R4', 0.75, 'medium'), ('R10', 0.25, 'medium'), ('R11', 0.75, 'medium')]
+  SEC score= 84.5 (high)  rules=[('R1', 0.25, 'high'), ('R2', 1.0, 'high')]
+  -> best track: SEC
+
+=== S06 ali (High math but failed prerequisite)
+  AI  score= 84.5 (high)  rules=[('R1', 1.0, 'high'), ('R2', 1.0, 'high')]
+  SE  score= 69.1 (high)  rules=[('R9', 0.75, 'high'), ('R10', 0.75, 'medium'), ('R11', 0.25, 'medium')]
+  SEC score= 50.0 (medium)  rules=[('R4', 0.25, 'medium'), ('R11', 1.0, 'medium')]
+  -> best track: AI
+
+=== S07 amar (Strong coder, aversion to teamwork)
+  AI  score= 67.6 (high)  rules=[('R1', 0.5, 'high'), ('R2', 0.5, 'high'), ('R5', 0.25, 'medium'), ('R9', 0.5, 'high'), ('R10', 0.5, 'medium'), ('R11', 0.25, 'medium')]
+  SE  score= 84.5 (high)  rules=[('R1', 1.0, 'high'), ('R2', 1.0, 'high')]
+  SEC score= 60.2 (medium)  rules=[('R1', 0.25, 'high'), ('R2', 0.25, 'high'), ('R5', 0.5, 'medium'), ('R9', 0.25, 'high'), ('R10', 0.25, 'medium'), ('R11', 0.75, 'medium')]
+  -> best track: SE
+
+=== S08 adam (Average everywhere, no clear interest)
+  AI  score= 67.6 (high)  rules=[('R4', 0.5, 'medium'), ('R9', 0.5, 'high'), ('R10', 0.5, 'medium'), ('R11', 0.5, 'medium')]
+  SE  score= 67.6 (high)  rules=[('R4', 0.5, 'medium'), ('R9', 0.5, 'high'), ('R10', 0.5, 'medium'), ('R11', 0.5, 'medium')]
+  SEC score= 60.2 (medium)  rules=[('R4', 0.5, 'medium'), ('R9', 0.25, 'high'), ('R10', 0.25, 'medium'), ('R11', 0.75, 'medium')]
+  -> best track: AI/SE
+
+=== S09 islem (Low GPA but very high AI interest)
+  AI  score= 50.0 (medium)  rules=[('R4', 0.75, 'medium'), ('R5', 1.0, 'medium'), ('R11', 1.0, 'medium')]
+  SE  score= 40.2 (medium)  rules=[('R4', 0.75, 'medium'), ('R7', 0.25, 'low'), ('R11', 1.0, 'medium')]
+  SEC score= 32.4 (low)  rules=[('R4', 0.5, 'medium'), ('R6', 0.5, 'low'), ('R11', 0.5, 'medium')]
+  -> best track: AI
+
+=== S10 taki (Missing skill data (programming unknown))
+  AI  score= 84.5 (high)  rules=[('R1', 0.75, 'high'), ('R2', 1.0, 'high')]
+  SE  score= 50.0 (medium) [imputed: ['programming']]  rules=[('R4', 0.25, 'medium'), ('R5', 0.5, 'medium'), ('R11', 1.0, 'medium')]
+  SEC score= 50.0 (medium) [imputed: ['networking', 'programming']]  rules=[('R4', 1.0, 'medium'), ('R11', 1.0, 'medium')]
+  -> best track: AI
+
+=== S11 amir (Interest contradicts skills)
+  AI  score= 67.6 (high)  rules=[('R3', 0.5, 'medium'), ('R4', 0.5, 'medium'), ('R9', 0.5, 'high'), ('R10', 0.5, 'medium'), ('R11', 0.5, 'medium')]
+  SE  score= 67.6 (high)  rules=[('R4', 0.5, 'medium'), ('R9', 0.5, 'high'), ('R10', 0.5, 'medium'), ('R11', 0.5, 'medium')]
+  SEC score= 15.5 (low)  rules=[('R6', 1.0, 'low')]
+  -> best track: AI/SE
+
+=== S12 zeyd (Top profile, eligible for all tracks (tie))
+  AI  score= 84.5 (high)  rules=[('R1', 1.0, 'high'), ('R2', 1.0, 'high')]
+  SE  score= 84.5 (high)  rules=[('R1', 1.0, 'high'), ('R2', 1.0, 'high')]
+  SEC score= 84.5 (high)  rules=[('R1', 1.0, 'high'), ('R2', 1.0, 'high')]
+  -> best track: AI/SE/SEC

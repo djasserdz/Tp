@@ -1,0 +1,107 @@
+=== S01 Djasser (Strong all-round)
+  eligible=['AI', 'SE', 'SEC']  recommended=['AI', 'SE']
+  [OK]   eligible(AI)
+  [OK]   recommended(AI)
+  [OK]   eligible(SE)
+  [OK]   recommended(SE)
+  [OK]   eligible(SEC)
+  [FAIL] recommended(SEC)  because: ('networking', 13) -> false; ('interest_sec', 7) -> false
+
+=== S02 Mohamed (Strong grades, missing interest data)
+  eligible=['AI', 'SE', 'SEC']  recommended=[]
+  [OK]   eligible(AI)
+  [FAIL] recommended(AI)  because: ('interest_ai', 7) -> unknown
+  [OK]   eligible(SE)
+  [FAIL] recommended(SE)  because: ('interest_se', 7) -> unknown
+  [OK]   eligible(SEC)
+  [FAIL] recommended(SEC)  because: ('networking', 13) -> false; ('interest_sec', 7) -> unknown
+
+=== S03 Abdou (Borderline grades)
+  eligible=['SE', 'SEC']  recommended=[]
+  [FAIL] eligible(AI)  because: ('gpa', 12) -> false; ('math', 12) -> false; ('linear_algebra',) -> false
+  [FAIL] recommended(AI)  because: ('AI',) -> false; ('math', 14) -> false; ('algorithms', 13) -> false; ('interest_ai', 7) -> false
+  [OK]   eligible(SE)
+  [FAIL] recommended(SE)  because: ('programming', 14) -> false; ('algorithms', 12) -> false; ('interest_se', 7) -> false
+  [OK]   eligible(SEC)
+  [FAIL] recommended(SEC)  because: ('networking', 13) -> false; ('interest_sec', 7) -> false
+
+=== S04 hichem (Great coder, weak math)
+  eligible=['SE']  recommended=['SE']
+  [FAIL] eligible(AI)  because: ('math', 12) -> false; ('linear_algebra',) -> false
+  [FAIL] recommended(AI)  because: ('AI',) -> false; ('math', 14) -> false
+  [OK]   eligible(SE)
+  [OK]   recommended(SE)
+  [FAIL] eligible(SEC)  because: ('networking', 10) -> false
+  [FAIL] recommended(SEC)  because: ('SEC',) -> false; ('networking', 13) -> false; ('interest_sec', 7) -> false
+
+=== S05 doudou (Networking strong, security interest)
+  eligible=['SEC']  recommended=[]
+  [FAIL] eligible(AI)  because: ('math', 12) -> false; ('linear_algebra',) -> false
+  [FAIL] recommended(AI)  because: ('AI',) -> false; ('math', 14) -> false; ('algorithms', 13) -> false; ('interest_ai', 7) -> false
+  [FAIL] eligible(SE)  because: ('programming', 12) -> false
+  [FAIL] recommended(SE)  because: ('SE',) -> false; ('programming', 14) -> false; ('algorithms', 12) -> false; ('interest_se', 7) -> false
+  [OK]   eligible(SEC)
+  [FAIL] recommended(SEC)  because: ('programming', 12) -> false
+
+=== S06 ali (High math but failed prerequisite)
+  eligible=['SE', 'SEC']  recommended=[]
+  [FAIL] eligible(AI)  because: ('linear_algebra',) -> false
+  [FAIL] recommended(AI)  because: ('AI',) -> false
+  [OK]   eligible(SE)
+  [FAIL] recommended(SE)  because: ('programming', 14) -> false; ('interest_se', 7) -> false
+  [OK]   eligible(SEC)
+  [FAIL] recommended(SEC)  because: ('networking', 13) -> false; ('interest_sec', 7) -> false
+
+=== S07 amar (Strong coder, aversion to teamwork)
+  eligible=['AI', 'SE', 'SEC']  recommended=[]
+  [OK]   eligible(AI)
+  [FAIL] recommended(AI)  because: ('math', 14) -> false; ('interest_ai', 7) -> false
+  [OK]   eligible(SE)
+  [FAIL] recommended(SE)  because: ('teamwork', 10) -> false
+  [OK]   eligible(SEC)
+  [FAIL] recommended(SEC)  because: ('networking', 13) -> false; ('interest_sec', 7) -> false
+
+=== S08 adam (Average everywhere, no clear interest)
+  eligible=['AI', 'SE', 'SEC']  recommended=[]
+  [OK]   eligible(AI)
+  [FAIL] recommended(AI)  because: ('math', 14) -> false; ('algorithms', 13) -> false; ('interest_ai', 7) -> false
+  [OK]   eligible(SE)
+  [FAIL] recommended(SE)  because: ('programming', 14) -> false; ('interest_se', 7) -> false
+  [OK]   eligible(SEC)
+  [FAIL] recommended(SEC)  because: ('networking', 13) -> false; ('interest_sec', 7) -> false
+
+=== S09 islem (Low GPA but very high AI interest)
+  eligible=[]  recommended=[]
+  [FAIL] eligible(AI)  because: ('gpa', 12) -> false; ('math', 12) -> false
+  [FAIL] recommended(AI)  because: ('AI',) -> false; ('math', 14) -> false; ('algorithms', 13) -> false
+  [FAIL] eligible(SE)  because: ('gpa', 11) -> false; ('programming', 12) -> false
+  [FAIL] recommended(SE)  because: ('SE',) -> false; ('programming', 14) -> false; ('algorithms', 12) -> false; ('interest_se', 7) -> false
+  [FAIL] eligible(SEC)  because: ('gpa', 11) -> false; ('networking', 10) -> false; ('os',) -> false
+  [FAIL] recommended(SEC)  because: ('SEC',) -> false; ('networking', 13) -> false; ('programming', 12) -> false; ('interest_sec', 7) -> false
+
+=== S10 taki (Missing skill data (programming unknown))
+  eligible=[]  recommended=[]
+  [FAIL] eligible(AI)  because: ('programming', 10) -> unknown
+  [FAIL] recommended(AI)  because: ('AI',) -> false
+  [FAIL] eligible(SE)  because: ('programming', 12) -> unknown
+  [FAIL] recommended(SE)  because: ('SE',) -> false; ('programming', 14) -> unknown; ('interest_se', 7) -> false
+  [FAIL] eligible(SEC)  because: ('networking', 10) -> unknown; ('programming', 10) -> unknown
+  [FAIL] recommended(SEC)  because: ('SEC',) -> false; ('networking', 13) -> unknown; ('programming', 12) -> unknown; ('interest_sec', 7) -> false
+
+=== S11 amir (Interest contradicts skills)
+  eligible=['SE']  recommended=[]
+  [FAIL] eligible(AI)  because: ('linear_algebra',) -> false
+  [FAIL] recommended(AI)  because: ('AI',) -> false; ('math', 14) -> false; ('algorithms', 13) -> false; ('interest_ai', 7) -> false
+  [OK]   eligible(SE)
+  [FAIL] recommended(SE)  because: ('programming', 14) -> false; ('interest_se', 7) -> false
+  [FAIL] eligible(SEC)  because: ('networking', 10) -> false
+  [FAIL] recommended(SEC)  because: ('SEC',) -> false; ('networking', 13) -> false
+
+=== S12 zeyd (Top profile, eligible for all tracks (tie))
+  eligible=['AI', 'SE', 'SEC']  recommended=['AI', 'SE', 'SEC']
+  [OK]   eligible(AI)
+  [OK]   recommended(AI)
+  [OK]   eligible(SE)
+  [OK]   recommended(SE)
+  [OK]   eligible(SEC)
+  [OK]   recommended(SEC)

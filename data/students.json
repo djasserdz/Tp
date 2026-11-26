@@ -1,0 +1,49 @@
+[
+  {"id":"S01","name":"Djasser","case":"Strong all-round",
+   "gpa":16,"math":17,"algorithms":16,"programming":17,"networking":12,"teamwork":14,
+   "interest_ai":9,"interest_se":7,"interest_sec":4,"passed":["linear_algebra","oop","os"]},
+
+  {"id":"S02","name":"Mohamed","case":"Strong grades, missing interest data",
+   "gpa":15,"math":15,"algorithms":14,"programming":15,"networking":11,"teamwork":12,
+   "interest_ai":null,"interest_se":null,"interest_sec":null,"passed":["linear_algebra","oop","os"]},
+
+  {"id":"S03","name":"Abdou","case":"Borderline grades",
+   "gpa":11.5,"math":11,"algorithms":11,"programming":12,"networking":10,"teamwork":10,
+   "interest_ai":6,"interest_se":6,"interest_sec":6,"passed":["oop","os"]},
+
+  {"id":"S04","name":"hichem","case":"Great coder, weak math",
+   "gpa":12.5,"math":7,"algorithms":15,"programming":18,"networking":9,"teamwork":13,
+   "interest_ai":8,"interest_se":9,"interest_sec":3,"passed":["oop","os"]},
+
+  {"id":"S05","name":"doudou","case":"Networking strong, security interest",
+   "gpa":12,"math":10,"algorithms":10,"programming":11,"networking":17,"teamwork":11,
+   "interest_ai":3,"interest_se":4,"interest_sec":9,"passed":["os","oop"]},
+
+  {"id":"S06","name":"ali","case":"High math but failed prerequisite",
+   "gpa":14,"math":17,"algorithms":14,"programming":13,"networking":10,"teamwork":12,
+   "interest_ai":9,"interest_se":5,"interest_sec":4,"passed":["oop","os"]},
+
+  {"id":"S07","name":"amar","case":"Strong coder, aversion to teamwork",
+   "gpa":14,"math":13,"algorithms":15,"programming":17,"networking":11,"teamwork":3,
+   "interest_ai":6,"interest_se":8,"interest_sec":6,"passed":["linear_algebra","oop","os"]},
+
+  {"id":"S08","name":"adam","case":"Average everywhere, no clear interest",
+   "gpa":12,"math":12,"algorithms":12,"programming":12,"networking":11,"teamwork":11,
+   "interest_ai":5,"interest_se":5,"interest_sec":5,"passed":["linear_algebra","oop","os"]},
+
+  {"id":"S09","name":"islem","case":"Low GPA but very high AI interest",
+   "gpa":9.5,"math":10,"algorithms":9,"programming":10,"networking":8,"teamwork":12,
+   "interest_ai":10,"interest_se":4,"interest_sec":2,"passed":["linear_algebra","oop"]},
+
+  {"id":"S10","name":"taki","case":"Missing skill data (programming unknown)",
+   "gpa":14,"math":14,"algorithms":13,"programming":null,"networking":null,"teamwork":12,
+   "interest_ai":8,"interest_se":6,"interest_sec":5,"passed":["linear_algebra","oop","os"]},
+
+  {"id":"S11","name":"amir","case":"Interest contradicts skills",
+   "gpa":13,"math":12,"algorithms":12,"programming":12,"networking":6,"teamwork":12,
+   "interest_ai":4,"interest_se":5,"interest_sec":10,"passed":["oop","os"]},
+
+  {"id":"S12","name":"zeyd","case":"Top profile, eligible for all tracks (tie)",
+   "gpa":17,"math":16,"algorithms":16,"programming":16,"networking":16,"teamwork":15,
+   "interest_ai":8,"interest_se":8,"interest_sec":8,"passed":["linear_algebra","oop","os"]}
+]

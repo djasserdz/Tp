@@ -1,0 +1,52 @@
+=== S01 Djasser (Strong all-round)
+  classical (firm) = ['AI', 'SE']   default (tentative) = []
+    D1_SE_coder      -> SE   TENTATIVE consistent
+    D2_AI_math       -> AI   TENTATIVE consistent
+    D4_AI_interest   -> AI   TENTATIVE consistent
+
+=== S02 Mohamed (Strong grades, missing interest data)
+  classical (firm) = []   default (tentative) = ['AI', 'SE']
+    D1_SE_coder      -> SE   TENTATIVE consistent
+    D2_AI_math       -> AI   TENTATIVE consistent
+
+=== S03 Abdou (Borderline grades)
+  classical (firm) = []   default (tentative) = []
+
+=== S04 hichem (Great coder, weak math)
+  classical (firm) = ['SE']   default (tentative) = []
+    D1_SE_coder      -> SE   TENTATIVE consistent
+
+=== S05 doudou (Networking strong, security interest)
+  classical (firm) = []   default (tentative) = []
+
+=== S06 ali (High math but failed prerequisite)
+  classical (firm) = []   default (tentative) = []
+    D2_AI_math       -> AI   BLOCKED   admission refuted
+    D4_AI_interest   -> AI   BLOCKED   admission refuted
+
+=== S07 amar (Strong coder, aversion to teamwork)
+  classical (firm) = []   default (tentative) = []
+    D1_SE_coder      -> SE   BLOCKED   exception [('lt', 'teamwork', 5)]
+
+=== S08 adam (Average everywhere, no clear interest)
+  classical (firm) = []   default (tentative) = []
+
+=== S09 islem (Low GPA but very high AI interest)
+  classical (firm) = []   default (tentative) = []
+    D4_AI_interest   -> AI   BLOCKED   admission refuted
+
+=== S10 taki (Missing skill data (programming unknown))
+  classical (firm) = []   default (tentative) = ['AI']
+    D2_AI_math       -> AI   TENTATIVE admission unknown (missing data)
+
+=== S11 amir (Interest contradicts skills)
+  classical (firm) = []   default (tentative) = []
+
+=== S12 zeyd (Top profile, eligible for all tracks (tie))
+  classical (firm) = ['AI', 'SE', 'SEC']   default (tentative) = []
+    D1_SE_coder      -> SE   TENTATIVE consistent
+    D2_AI_math       -> AI   TENTATIVE consistent
+    D3_SEC_network   -> SEC  TENTATIVE consistent
+
+S10 BEFORE new info: [('D2_AI_math', 'AI', 'TENTATIVE', 'admission unknown (missing data)')]
+S10 AFTER programming=8: [('D2_AI_math', 'AI', 'BLOCKED', 'admission refuted')]

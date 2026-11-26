@@ -1,0 +1,13 @@
+id,name,AI,SE,SEC,best
+S01,Djasser,84.5,84.5,67.6,AI/SE
+S02,Mohamed,70.8,70.8,60.2,AI/SE
+S03,Abdou,60.2,67.6,50.0,SE
+S04,hichem,25.0,84.5,39.8,SE
+S05,doudou,50.0,50.0,84.5,SEC
+S06,ali,84.5,69.1,50.0,AI
+S07,amar,67.6,84.5,60.2,SE
+S08,adam,67.6,67.6,60.2,AI/SE
+S09,islem,50.0,40.2,32.4,AI
+S10,taki,84.5,50.0,50.0,AI
+S11,amir,67.6,67.6,15.5,AI/SE
+S12,zeyd,84.5,84.5,84.5,AI/SE/SEC

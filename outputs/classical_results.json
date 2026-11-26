@@ -1,0 +1,91 @@
+{
+  "S01": {
+    "eligible": [
+      "AI",
+      "SE",
+      "SEC"
+    ],
+    "recommended": [
+      "AI",
+      "SE"
+    ]
+  },
+  "S02": {
+    "eligible": [
+      "AI",
+      "SE",
+      "SEC"
+    ],
+    "recommended": []
+  },
+  "S03": {
+    "eligible": [
+      "SE",
+      "SEC"
+    ],
+    "recommended": []
+  },
+  "S04": {
+    "eligible": [
+      "SE"
+    ],
+    "recommended": [
+      "SE"
+    ]
+  },
+  "S05": {
+    "eligible": [
+      "SEC"
+    ],
+    "recommended": []
+  },
+  "S06": {
+    "eligible": [
+      "SE",
+      "SEC"
+    ],
+    "recommended": []
+  },
+  "S07": {
+    "eligible": [
+      "AI",
+      "SE",
+      "SEC"
+    ],
+    "recommended": []
+  },
+  "S08": {
+    "eligible": [
+      "AI",
+      "SE",
+      "SEC"
+    ],
+    "recommended": []
+  },
+  "S09": {
+    "eligible": [],
+    "recommended": []
+  },
+  "S10": {
+    "eligible": [],
+    "recommended": []
+  },
+  "S11": {
+    "eligible": [
+      "SE"
+    ],
+    "recommended": []
+  },
+  "S12": {
+    "eligible": [
+      "AI",
+      "SE",
+      "SEC"
+    ],
+    "recommended": [
+      "AI",
+      "SE",
+      "SEC"
+    ]
+  }
+}
