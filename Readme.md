@@ -237,18 +237,18 @@ R9–R11 were added after the first run revealed a **gap** in the rule base: a s
 
 | ID | Classical: recommended | Default | Fuzzy: best (score) | Combined final |
 |---|---|---|---|---|
-| S01 | AI, SE | SE, AI | AI/SE (84.5) | AI/SE (firm) |
-| S02 | none | AI, SE (tentative) | AI/SE (70.8) | AI/SE (firm) |
+| S01 | AI, SE | SE, AI | AI/SE (84.5) | AI (firm) |
+| S02 | none | AI, SE (tentative) | AI/SE (70.8) | AI (firm) |
 | S03 | none | none | SE (67.6) | SE (firm) |
 | S04 | SE | SE | SE (84.5) | SE (firm) |
 | S05 | none | none | SEC (84.5) | SEC (firm) |
 | S06 | none | AI **blocked** (admission refuted) | AI (84.5) | SE (firm) |
 | S07 | none | SE **blocked** (exception `teamwork < 5`) | SE (84.5) | AI (firm) |
-| S08 | none | none | AI/SE (67.6) | AI/SE (firm) |
+| S08 | none | none | AI/SE (67.6) | AI (firm) |
 | S09 | none | AI **blocked** (admission refuted) | AI (50.0) | none |
 | S10 | none | AI (tentative, admission unknown) | AI (84.5) | AI (tentative) |
 | S11 | none | none | AI/SE (67.6); SEC only 15.5 | SE (firm) |
-| S12 | AI, SE, SEC | SE, AI, SEC | AI/SE/SEC (84.5) | AI/SE/SEC (firm) |
+| S12 | AI, SE, SEC | SE, AI, SEC | AI/SE/SEC (84.5) | AI (firm) |
 
 ---
 
@@ -277,10 +277,10 @@ The suggested architecture is now implemented as a deterministic pipeline:
 
 1. **Classical admission gate** — a track is a *firm* candidate only when its hard admission rule is classically satisfied (`eligible`). Refuted or unknown admission alone is not enough.
 2. **Default missing-data and exception layer** — a track that is not classically eligible can still become a *tentative* candidate when a default rule supports it and admission is not refuted (e.g. S10 → AI because `programming` is unknown). A triggered default exception excludes that track even if classical/fuzzy would allow it (e.g. S07's SE is blocked by `teamwork < 5`).
-3. **Fuzzy ranking** — fuzzy scores rank only the surviving candidates. The highest score wins; exact ties return all tied tracks. Candidates scoring below the fuzzy threshold 40 yield `none`.
+3. **Fuzzy ranking** — fuzzy scores rank only the surviving candidates. The highest score wins; exact score ties are resolved by canonical track order for the single final major while all tied alternatives remain in `tiedCandidates`. Candidates scoring below the fuzzy threshold 40 yield `none`.
 4. **Consistency guard** — if the default knowledge base is inconsistent, the combined decision is suspended (`confidence: blocked`) rather than choosing an arbitrary side.
 
-`combined.decide(student, tracks, policy="gated")` returns `policy`, `recommended`, `label`, `confidence` (`firm`, `tentative`, `mixed`, `none`, or `blocked`), `ranking`, per-track `tracks` details with a reason, and `reason`. Examples for the default gated policy:
+`combined.decide(student, tracks, policy="gated")` returns a single final `major` (plus `recommended` as a one-item list, or empty if none), `label`, `confidence` (`firm`, `tentative`, `mixed`, `none`, or `blocked`), `tiedCandidates`, `ranking`, per-track `tracks` details with a reason, and `reason`. Because the project requires choosing one specialty, exact top ties are resolved deterministically by the canonical order in `data/tracks.json` (`AI → SE → SEC`) while the tied alternatives remain visible in `tiedCandidates`. Examples for the default gated policy:
 
 - **S06**: AI has the top fuzzy score (84.5) but fails hard admission → excluded; SE wins.
 - **S07**: SE has the top fuzzy score (84.5) and is eligible, but the default exception forbids it → excluded; AI wins.
@@ -290,13 +290,14 @@ The suggested architecture is now implemented as a deterministic pipeline:
 
 #### Equal-vote option / خيار التصويت المتساوي
 
-`combined.decide(..., policy="vote")` is an alternative aggregation where each method gets **one equal vote** per track:
+`combined.decide(..., policy="vote")` is an alternative aggregation where each method chooses **one major** and casts **one equal vote**:
 
-- **Classical** votes for its `recommended` tracks.
-- **Default** votes for its `tentative` tracks.
-- **Fuzzy** votes for its best track(s) at or above threshold 40.
+- **Classical** votes for one of its `recommended` tracks (if several, canonical order).
+- **Default** votes for one of its `tentative` tracks (if several, canonical order).
+- **Fuzzy** votes for its highest-scoring track at or above threshold 40 (canonical order on an exact score tie).
+- If a method has no justified conclusion, it abstains rather than fabricating a choice.
 
-The track(s) with the highest vote count win, with ties preserved. A 2/3 majority or 3/3 unanimous winner has `firm` confidence; a 1/3 plurality winner is marked `tentative`; inconsistency still yields `blocked`. This policy can overrule the classical gate by majority (e.g. S06 → `AI` tentative because fuzzy votes AI, whereas the gated policy returns SE; S07 → `SE` tentative; S10 → `AI` firm with 2/3 default + fuzzy votes). The CLI writes both sections to `outputs/combined_log.txt`, the API includes `combinedVote` alongside `combined`, and the UI banner has a **Gated / Equal vote** toggle that switches the banner, matrix, track cards and revision view.
+The single track with the most votes wins. A 2/3 majority or 3/3 unanimous winner has `firm` confidence; a 1/3 plurality winner is marked `tentative`. If the vote is tied (e.g. a 1–1–1 split), the canonical order `AI → SE → SEC` selects one final major and the tie is reported in `tiedCandidates`. Inconsistency still yields `blocked`. This policy can overrule the classical gate (e.g. S06 → gated SE, equal vote AI tentative; S07 → gated AI, equal vote SE tentative; S10 → gated AI tentative, equal vote AI firm with 2/3 default + fuzzy votes). The CLI writes both sections to `outputs/combined_log.txt`, the API includes `combinedVote` alongside `combined`, and the UI banner has a **Gated / Equal vote** toggle that switches the banner, matrix, track cards and revision view.
 
 ---
 

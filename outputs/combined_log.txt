@@ -1,14 +1,14 @@
 ########## POLICY: gated ##########
 === S01 Djasser (Strong all-round)
-  combined [gated]: AI/SE [firm] - Highest fuzzy score among classically eligible tracks
+  combined [gated]: AI [firm] - Highest fuzzy score among classically eligible tracks; tied with SE and resolved by canonical track order
     * AI  score= 84.5 (firm) - classically eligible (hard admission satisfied); consistent with tentative default
-    * SE  score= 84.5 (firm) - classically eligible (hard admission satisfied); consistent with tentative default
+      SE  score= 84.5 (firm) - classically eligible (hard admission satisfied); consistent with tentative default
       SEC score= 67.6 (firm) - classically eligible (hard admission satisfied)
 
 === S02 Mohamed (Strong grades, missing interest data)
-  combined [gated]: AI/SE [firm] - Highest fuzzy score among classically eligible tracks
+  combined [gated]: AI [firm] - Highest fuzzy score among classically eligible tracks; tied with SE and resolved by canonical track order
     * AI  score= 70.8 (firm) - classically eligible (hard admission satisfied); consistent with tentative default
-    * SE  score= 70.8 (firm) - classically eligible (hard admission satisfied); consistent with tentative default
+      SE  score= 70.8 (firm) - classically eligible (hard admission satisfied); consistent with tentative default
       SEC score= 60.2 (firm) - classically eligible (hard admission satisfied)
 
 === S03 Abdou (Borderline grades)
@@ -35,9 +35,9 @@
       SEC score= 60.2 (firm) - classically eligible (hard admission satisfied)
 
 === S08 adam (Average everywhere, no clear interest)
-  combined [gated]: AI/SE [firm] - Highest fuzzy score among classically eligible tracks
+  combined [gated]: AI [firm] - Highest fuzzy score among classically eligible tracks; tied with SE and resolved by canonical track order
     * AI  score= 67.6 (firm) - classically eligible (hard admission satisfied)
-    * SE  score= 67.6 (firm) - classically eligible (hard admission satisfied)
+      SE  score= 67.6 (firm) - classically eligible (hard admission satisfied)
       SEC score= 60.2 (firm) - classically eligible (hard admission satisfied)
 
 === S09 islem (Low GPA but very high AI interest)
@@ -52,62 +52,56 @@
     * SE  score= 67.6 (firm) - classically eligible (hard admission satisfied)
 
 === S12 zeyd (Top profile, eligible for all tracks (tie))
-  combined [gated]: AI/SE/SEC [firm] - Highest fuzzy score among classically eligible tracks
+  combined [gated]: AI [firm] - Highest fuzzy score among classically eligible tracks; tied with SE, SEC and resolved by canonical track order
     * AI  score= 84.5 (firm) - classically eligible (hard admission satisfied); consistent with tentative default
-    * SE  score= 84.5 (firm) - classically eligible (hard admission satisfied); consistent with tentative default
-    * SEC score= 84.5 (firm) - classically eligible (hard admission satisfied); consistent with tentative default
+      SE  score= 84.5 (firm) - classically eligible (hard admission satisfied); consistent with tentative default
+      SEC score= 84.5 (firm) - classically eligible (hard admission satisfied); consistent with tentative default
 
 ########## POLICY: vote ##########
 === S01 Djasser (Strong all-round)
-  combined [vote]: AI/SE [firm] - Equal vote (Unanimous): AI: 3/3 (classical, default, fuzzy); SE: 3/3 (classical, default, fuzzy)
+  combined [vote]: AI [firm] - Equal vote (Unanimous): AI gets 3/3 (classical, default, fuzzy)
     * AI  score= 84.5 (firm) - equal vote: 3/3 votes (classical, default, fuzzy)
-    * SE  score= 84.5 (firm) - equal vote: 3/3 votes (classical, default, fuzzy)
 
 === S02 Mohamed (Strong grades, missing interest data)
-  combined [vote]: AI/SE [firm] - Equal vote (Majority): AI: 2/3 (default, fuzzy); SE: 2/3 (default, fuzzy)
+  combined [vote]: AI [firm] - Equal vote (Majority): AI gets 2/3 (default, fuzzy)
     * AI  score= 70.8 (firm) - equal vote: 2/3 votes (default, fuzzy)
-    * SE  score= 70.8 (firm) - equal vote: 2/3 votes (default, fuzzy)
 
 === S03 Abdou (Borderline grades)
-  combined [vote]: SE [tentative] - Equal vote (Plurality): SE: 1/3 (fuzzy)
+  combined [vote]: SE [tentative] - Equal vote (Plurality): SE gets 1/3 (fuzzy)
     * SE  score= 67.6 (tentative) - equal vote: 1/3 votes (fuzzy)
 
 === S04 hichem (Great coder, weak math)
-  combined [vote]: SE [firm] - Equal vote (Unanimous): SE: 3/3 (classical, default, fuzzy)
+  combined [vote]: SE [firm] - Equal vote (Unanimous): SE gets 3/3 (classical, default, fuzzy)
     * SE  score= 84.5 (firm) - equal vote: 3/3 votes (classical, default, fuzzy)
 
 === S05 doudou (Networking strong, security interest)
-  combined [vote]: SEC [tentative] - Equal vote (Plurality): SEC: 1/3 (fuzzy)
+  combined [vote]: SEC [tentative] - Equal vote (Plurality): SEC gets 1/3 (fuzzy)
     * SEC score= 84.5 (tentative) - equal vote: 1/3 votes (fuzzy)
 
 === S06 ali (High math but failed prerequisite)
-  combined [vote]: AI [tentative] - Equal vote (Plurality): AI: 1/3 (fuzzy)
+  combined [vote]: AI [tentative] - Equal vote (Plurality): AI gets 1/3 (fuzzy)
     * AI  score= 84.5 (tentative) - equal vote: 1/3 votes (fuzzy)
 
 === S07 amar (Strong coder, aversion to teamwork)
-  combined [vote]: SE [tentative] - Equal vote (Plurality): SE: 1/3 (fuzzy)
+  combined [vote]: SE [tentative] - Equal vote (Plurality): SE gets 1/3 (fuzzy)
     * SE  score= 84.5 (tentative) - equal vote: 1/3 votes (fuzzy)
 
 === S08 adam (Average everywhere, no clear interest)
-  combined [vote]: AI/SE [tentative] - Equal vote (Plurality): AI: 1/3 (fuzzy); SE: 1/3 (fuzzy)
+  combined [vote]: AI [tentative] - Equal vote (Plurality): AI gets 1/3 (fuzzy)
     * AI  score= 67.6 (tentative) - equal vote: 1/3 votes (fuzzy)
-    * SE  score= 67.6 (tentative) - equal vote: 1/3 votes (fuzzy)
 
 === S09 islem (Low GPA but very high AI interest)
-  combined [vote]: AI [tentative] - Equal vote (Plurality): AI: 1/3 (fuzzy)
+  combined [vote]: AI [tentative] - Equal vote (Plurality): AI gets 1/3 (fuzzy)
     * AI  score= 50.0 (tentative) - equal vote: 1/3 votes (fuzzy)
 
 === S10 taki (Missing skill data (programming unknown))
-  combined [vote]: AI [firm] - Equal vote (Majority): AI: 2/3 (default, fuzzy)
+  combined [vote]: AI [firm] - Equal vote (Majority): AI gets 2/3 (default, fuzzy)
     * AI  score= 84.5 (firm) - equal vote: 2/3 votes (default, fuzzy)
 
 === S11 amir (Interest contradicts skills)
-  combined [vote]: AI/SE [tentative] - Equal vote (Plurality): AI: 1/3 (fuzzy); SE: 1/3 (fuzzy)
+  combined [vote]: AI [tentative] - Equal vote (Plurality): AI gets 1/3 (fuzzy)
     * AI  score= 67.6 (tentative) - equal vote: 1/3 votes (fuzzy)
-    * SE  score= 67.6 (tentative) - equal vote: 1/3 votes (fuzzy)
 
 === S12 zeyd (Top profile, eligible for all tracks (tie))
-  combined [vote]: AI/SE/SEC [firm] - Equal vote (Unanimous): AI: 3/3 (classical, default, fuzzy); SE: 3/3 (classical, default, fuzzy); SEC: 3/3 (classical, default, fuzzy)
+  combined [vote]: AI [firm] - Equal vote (Unanimous): AI gets 3/3 (classical, default, fuzzy)
     * AI  score= 84.5 (firm) - equal vote: 3/3 votes (classical, default, fuzzy)
-    * SE  score= 84.5 (firm) - equal vote: 3/3 votes (classical, default, fuzzy)
-    * SEC score= 84.5 (firm) - equal vote: 3/3 votes (classical, default, fuzzy)
