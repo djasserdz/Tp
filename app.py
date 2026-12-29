@@ -192,15 +192,20 @@ def analyze_student(student):
     classical = analyze_classical(student)
     default = analyze_default(student)
     fuzzy_result = analyze_fuzzy(student)
+    combined_args = {
+        "classical_result": classical,
+        "default_result": default,
+        "fuzzy_result": fuzzy_result,
+    }
     return {
         "classical": classical,
         "default": default,
         "fuzzy": fuzzy_result,
         "combined": combined_logic.decide(
-            student, TRACKS,
-            classical_result=classical,
-            default_result=default,
-            fuzzy_result=fuzzy_result,
+            student, TRACKS, policy=combined_logic.POLICY_GATED, **combined_args
+        ),
+        "combinedVote": combined_logic.decide(
+            student, TRACKS, policy=combined_logic.POLICY_VOTE, **combined_args
         ),
     }
 
@@ -213,20 +218,30 @@ def build_dataset():
     revision_reasoner = default_logic.DefaultReasoner(s10, TRACKS)
     before_revision = analyze_student(s10)
     before_revision["default"] = default_payload(revision_reasoner)
+    before_args = {
+        "classical_result": before_revision["classical"],
+        "default_result": before_revision["default"],
+        "fuzzy_result": before_revision["fuzzy"],
+    }
     before_revision["combined"] = combined_logic.decide(
-        s10, TRACKS,
-        classical_result=before_revision["classical"],
-        default_result=before_revision["default"],
-        fuzzy_result=before_revision["fuzzy"],
+        s10, TRACKS, policy=combined_logic.POLICY_GATED, **before_args
+    )
+    before_revision["combinedVote"] = combined_logic.decide(
+        s10, TRACKS, policy=combined_logic.POLICY_VOTE, **before_args
     )
     revision_reasoner.set_value("programming", 8, source="built-in revision demo")
     after_revision = analyze_student(changed)
     after_revision["default"] = default_payload(revision_reasoner)
+    after_args = {
+        "classical_result": after_revision["classical"],
+        "default_result": after_revision["default"],
+        "fuzzy_result": after_revision["fuzzy"],
+    }
     after_revision["combined"] = combined_logic.decide(
-        changed, TRACKS,
-        classical_result=after_revision["classical"],
-        default_result=after_revision["default"],
-        fuzzy_result=after_revision["fuzzy"],
+        changed, TRACKS, policy=combined_logic.POLICY_GATED, **after_args
+    )
+    after_revision["combinedVote"] = combined_logic.decide(
+        changed, TRACKS, policy=combined_logic.POLICY_VOTE, **after_args
     )
     revision = {
         "studentId": "S10",

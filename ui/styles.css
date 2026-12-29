@@ -630,6 +630,30 @@ table.matrix { width: 100%; border-collapse: collapse; font-size: 12px; min-widt
 }
 .combined-header .callout-title { margin-bottom: 0; }
 .combined-header .none, .callout-text .none { color: var(--muted); font-weight: 600; }
+.combined-policy-toggle {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.combined-policy-btn {
+  border: 0;
+  border-radius: 6px;
+  padding: 3px 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.combined-policy-btn:hover { color: var(--text); }
+.combined-policy-btn.active {
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+}
 .combined-ranking {
   display: flex;
   flex-wrap: wrap;

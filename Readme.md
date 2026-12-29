@@ -280,13 +280,23 @@ The suggested architecture is now implemented as a deterministic pipeline:
 3. **Fuzzy ranking** — fuzzy scores rank only the surviving candidates. The highest score wins; exact ties return all tied tracks. Candidates scoring below the fuzzy threshold 40 yield `none`.
 4. **Consistency guard** — if the default knowledge base is inconsistent, the combined decision is suspended (`confidence: blocked`) rather than choosing an arbitrary side.
 
-`combined.decide(student, tracks)` returns `recommended`, `label`, `confidence` (`firm`, `tentative`, `mixed`, `none`, or `blocked`), `ranking`, per-track `tracks` details with a reason, and `reason`. Examples:
+`combined.decide(student, tracks, policy="gated")` returns `policy`, `recommended`, `label`, `confidence` (`firm`, `tentative`, `mixed`, `none`, or `blocked`), `ranking`, per-track `tracks` details with a reason, and `reason`. Examples for the default gated policy:
 
 - **S06**: AI has the top fuzzy score (84.5) but fails hard admission → excluded; SE wins.
 - **S07**: SE has the top fuzzy score (84.5) and is eligible, but the default exception forbids it → excluded; AI wins.
 - **S09**: no track passes admission and no default fallback applies → `none`.
 - **S10**: hard admission is unknown, D2 gives tentative AI, and fuzzy ranks AI top → `AI (tentative)`.
 - **S10 after `programming = 8`**: all admissions are refuted and defaults are blocked → `none`.
+
+#### Equal-vote option / خيار التصويت المتساوي
+
+`combined.decide(..., policy="vote")` is an alternative aggregation where each method gets **one equal vote** per track:
+
+- **Classical** votes for its `recommended` tracks.
+- **Default** votes for its `tentative` tracks.
+- **Fuzzy** votes for its best track(s) at or above threshold 40.
+
+The track(s) with the highest vote count win, with ties preserved. A 2/3 majority or 3/3 unanimous winner has `firm` confidence; a 1/3 plurality winner is marked `tentative`; inconsistency still yields `blocked`. This policy can overrule the classical gate by majority (e.g. S06 → `AI` tentative because fuzzy votes AI, whereas the gated policy returns SE; S07 → `SE` tentative; S10 → `AI` firm with 2/3 default + fuzzy votes). The CLI writes both sections to `outputs/combined_log.txt`, the API includes `combinedVote` alongside `combined`, and the UI banner has a **Gated / Equal vote** toggle that switches the banner, matrix, track cards and revision view.
 
 ---
 
@@ -305,7 +315,7 @@ The suggested architecture is now implemented as a deterministic pipeline:
 | `outputs/classical_log.txt` | per student: eligible, recommended, reason for each failure |
 | `outputs/classical_results.json` | machine-readable classical results |
 | `outputs/default_log.txt` | default rules fired / blocked + belief revision demo and history |
-| `outputs/combined_log.txt` | final combined recommendation, confidence, ranking and per-track reasons |
+| `outputs/combined_log.txt` | gated and equal-vote combined recommendations, confidence, ranking and per-track reasons |
 | `outputs/fuzzy_log.txt` | coverage check, scores, rules fired, imputed fields |
 | `outputs/fuzzy_scores.csv` | AI / SE / SEC scores and best track per student |
 
@@ -320,7 +330,7 @@ python3 app.py
 
 It provides:
 - **Profile explorer**: all 12 students with edge-case labels and missing-value badges.
-- **Combined recommendation banner**: the final combined decision with `firm` / `tentative` confidence, top ranked candidates and track-level reasons.
+- **Combined recommendation banner**: the final decision with `firm` / `tentative` confidence, top ranked candidates, track-level reasons and a **Gated / Equal vote** policy toggle.
 - **Cross-method comparison**: classical / default / fuzzy / combined conclusions per track and an all-profiles matrix.
 - **Rule inspection**: three-valued condition traces for classical logic, default rule cards, and fuzzy fired-rule strengths.
 - **What-if / belief revision lab**: edit any attribute (or mark it unknown) and re-run all engines plus the combined decision live; includes the classic `S10 programming = 8` demonstration (combined result changes from tentative AI to none).

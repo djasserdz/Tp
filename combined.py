@@ -7,6 +7,9 @@ import fuzzy
 
 
 FUZZY_THRESHOLD = 40.0
+POLICY_GATED = "gated"
+POLICY_VOTE = "vote"
+POLICIES = (POLICY_GATED, POLICY_VOTE)
 
 
 def _get(row, *names, default=None):
@@ -81,9 +84,46 @@ def _classical_eligibility(student, tracks, classical_result):
     return eligible, statuses
 
 
+def _classical_recommended(student, tracks, classical_result):
+    if classical_result is not None and "recommended" in classical_result:
+        return set(classical_result.get("recommended", []))
+    rules = classic.build_rules(tracks)
+    facts = classic.forward_chain(student, rules)
+    return {track for head, track in facts if head == "recommended"}
+
+
+def _vote_ballots(student, tracks, classical_result, default_rows, fuzzy_tracks):
+    classical_votes = _classical_recommended(student, tracks, classical_result)
+    default_votes = {
+        row.get("track") for row in default_rows
+        if row.get("status") == "TENTATIVE" and row.get("track") is not None
+    }
+    fuzzy_votes = set()
+    if fuzzy_tracks:
+        top_score = max(info["score"] for info in fuzzy_tracks.values())
+        if top_score >= FUZZY_THRESHOLD:
+            fuzzy_votes = {
+                track for track, info in fuzzy_tracks.items()
+                if abs(info["score"] - top_score) < 1e-9
+            }
+    return {
+        "classical": classical_votes,
+        "default": default_votes,
+        "fuzzy": fuzzy_votes,
+    }
+
+
 def decide(student, tracks, classical_result=None, default_result=None,
-           fuzzy_result=None):
-    """Combine hard admission, default evidence and fuzzy ranking."""
+           fuzzy_result=None, policy=POLICY_GATED):
+    """Combine hard admission, default evidence and fuzzy ranking.
+
+    ``policy="gated"`` applies the hard classical gate, default exceptions
+    and tentative fallback, then fuzzy ranking. ``policy="vote"`` gives each
+    method one equal vote per track and selects the highest vote-getters.
+    """
+    policy = policy or POLICY_GATED
+    if policy not in POLICIES:
+        raise ValueError(f"Unknown combined policy: {policy}")
     tracks = tracks or {}
     eligible, eligibility_status = _classical_eligibility(
         student, tracks, classical_result
@@ -108,6 +148,16 @@ def decide(student, tracks, classical_result=None, default_result=None,
     ]:
         if track not in all_tracks:
             all_tracks.append(track)
+
+    ballots = {}
+    if policy == POLICY_VOTE:
+        ballots = _vote_ballots(
+            student, tracks, classical_result, default_rows, fuzzy_tracks
+        )
+        ballots = {
+            method: votes.intersection(all_tracks)
+            for method, votes in ballots.items()
+        }
 
     track_details = {}
     candidates = []
@@ -142,10 +192,30 @@ def decide(student, tracks, classical_result=None, default_result=None,
         is_eligible = track in eligible
         eligibility = eligibility_status.get(track, "unknown")
 
+        vote_methods = []
+        vote_count = 0
+        if policy == POLICY_VOTE:
+            vote_methods = [
+                method for method, votes in ballots.items() if track in votes
+            ]
+            vote_count = len(vote_methods)
+
         if default_inconsistent:
             candidate = False
             confidence = "excluded"
             reason = "default knowledge base inconsistent; combined decision suspended"
+        elif policy == POLICY_VOTE:
+            if vote_count == 0:
+                candidate = False
+                confidence = "excluded"
+                reason = "no method votes for this track"
+            else:
+                candidate = True
+                confidence = "firm" if vote_count >= 2 else "tentative"
+                reason = (
+                    f"equal vote: {vote_count}/3 votes "
+                    f"({', '.join(vote_methods)})"
+                )
         elif is_eligible:
             if exception_blocked and not has_tentative:
                 candidate = False
@@ -188,49 +258,91 @@ def decide(student, tracks, classical_result=None, default_result=None,
             "selected": False,
             "reason": reason,
         }
+        if policy == POLICY_VOTE:
+            detail["votes"] = {
+                method: track in votes for method, votes in ballots.items()
+            }
+            detail["voteMethods"] = vote_methods
+            detail["voteCount"] = vote_count
         track_details[track] = detail
         if candidate:
             candidates.append(detail)
 
-    candidates.sort(key=lambda item: (-item["score"], item["track"]))
-    top_score = candidates[0]["score"] if candidates else None
     recommended = []
-    if (
-        not default_inconsistent
-        and candidates
-        and top_score is not None
-        and top_score >= FUZZY_THRESHOLD
-    ):
-        recommended = [
-            item["track"] for item in candidates
-            if abs(item["score"] - top_score) < 1e-9
-        ]
-        recommended.sort(key=lambda track: all_tracks.index(track))
-        for track in recommended:
-            track_details[track]["selected"] = True
-
-    if default_inconsistent:
-        confidence = "blocked"
-        reason = "Knowledge base inconsistent: combined decision suspended"
-    elif not candidates:
-        confidence = "none"
-        reason = "No classically eligible track and no tentative default fallback"
-    elif not recommended:
-        confidence = "none"
-        reason = f"Best candidate score {top_score:.1f} is below fuzzy threshold {FUZZY_THRESHOLD:.0f}"
-    else:
-        selected_statuses = {track_details[track]["confidence"] for track in recommended}
-        if selected_statuses == {"firm"}:
-            confidence = "firm"
-            reason = "Highest fuzzy score among classically eligible tracks"
-        elif selected_statuses == {"tentative"}:
-            confidence = "tentative"
-            reason = "Highest fuzzy score among tracks supported tentatively by defaults"
+    if policy == POLICY_VOTE:
+        candidates.sort(key=lambda item: (-item["voteCount"], -item["score"], item["track"]))
+        max_votes = candidates[0]["voteCount"] if candidates else 0
+        if not default_inconsistent and candidates and max_votes > 0:
+            recommended = [
+                item["track"] for item in candidates
+                if item["voteCount"] == max_votes
+            ]
+            recommended.sort(key=lambda track: all_tracks.index(track))
+            for track in recommended:
+                track_details[track]["selected"] = True
+        top_score = (
+            max(track_details[track]["score"] for track in recommended)
+            if recommended else None
+        )
+        if default_inconsistent:
+            confidence = "blocked"
+            reason = "Knowledge base inconsistent: combined decision suspended"
+        elif not candidates:
+            confidence = "none"
+            reason = "No method cast a vote for any track"
         else:
-            confidence = "mixed"
-            reason = "Highest fuzzy score ties across firm and tentative candidates"
+            parts = []
+            for track in recommended:
+                detail = track_details[track]
+                parts.append(
+                    f"{track}: {detail['voteCount']}/3 "
+                    f"({', '.join(detail['voteMethods'])})"
+                )
+            vote_label = "Unanimous" if max_votes == 3 else (
+                "Majority" if max_votes == 2 else "Plurality"
+            )
+            confidence = "tentative" if max_votes == 1 else "firm"
+            reason = f"Equal vote ({vote_label}): " + "; ".join(parts)
+    else:
+        candidates.sort(key=lambda item: (-item["score"], item["track"]))
+        top_score = candidates[0]["score"] if candidates else None
+        if (
+            not default_inconsistent
+            and candidates
+            and top_score is not None
+            and top_score >= FUZZY_THRESHOLD
+        ):
+            recommended = [
+                item["track"] for item in candidates
+                if abs(item["score"] - top_score) < 1e-9
+            ]
+            recommended.sort(key=lambda track: all_tracks.index(track))
+            for track in recommended:
+                track_details[track]["selected"] = True
+
+        if default_inconsistent:
+            confidence = "blocked"
+            reason = "Knowledge base inconsistent: combined decision suspended"
+        elif not candidates:
+            confidence = "none"
+            reason = "No classically eligible track and no tentative default fallback"
+        elif not recommended:
+            confidence = "none"
+            reason = f"Best candidate score {top_score:.1f} is below fuzzy threshold {FUZZY_THRESHOLD:.0f}"
+        else:
+            selected_statuses = {track_details[track]["confidence"] for track in recommended}
+            if selected_statuses == {"firm"}:
+                confidence = "firm"
+                reason = "Highest fuzzy score among classically eligible tracks"
+            elif selected_statuses == {"tentative"}:
+                confidence = "tentative"
+                reason = "Highest fuzzy score among tracks supported tentatively by defaults"
+            else:
+                confidence = "mixed"
+                reason = "Highest fuzzy score ties across firm and tentative candidates"
 
     return {
+        "policy": policy,
         "recommended": recommended,
         "label": "/".join(recommended) if recommended else "none",
         "confidence": confidence,
@@ -242,13 +354,13 @@ def decide(student, tracks, classical_result=None, default_result=None,
     }
 
 
-def run(tracks, students):
+def run(tracks, students, policy=POLICY_GATED):
     lines = []
     for student in students:
-        result = decide(student, tracks)
+        result = decide(student, tracks, policy=policy)
         lines.append(f"=== {student['id']} {student['name']} ({student['case']})")
         lines.append(
-            f"  combined: {result['label']} [{result['confidence']}] "
+            f"  combined [{policy}]: {result['label']} [{result['confidence']}] "
             f"- {result['reason']}"
         )
         for item in result["ranking"]:
@@ -267,7 +379,10 @@ if __name__ == "__main__":
     with open("data/students.json", encoding="utf-8") as f:
         students = json.load(f)
     os.makedirs("outputs", exist_ok=True)
-    log = run(tracks, students)
+    log = "\n".join(
+        f"########## POLICY: {policy} ##########\n{run(tracks, students, policy)}"
+        for policy in POLICIES
+    )
     print(log)
     with open("outputs/combined_log.txt", "w", encoding="utf-8") as f:
         f.write(log)

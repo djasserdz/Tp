@@ -5,6 +5,7 @@ const state = {
   search: "",
   whatIf: null,
   whatIfReq: 0,
+  combinedPolicy: "gated",
 };
 
 const SHORT_LABELS = {
@@ -165,26 +166,41 @@ function combinedBadge(confidence) {
   return `<span class="badge ${cls}">${esc(labels[confidence] || confidence || "None")}</span>`;
 }
 
+function combinedFor(analysis) {
+  if (!analysis) return null;
+  return state.combinedPolicy === "vote"
+    ? (analysis.combinedVote || analysis.combined)
+    : (analysis.combined || analysis.combinedVote);
+}
+
 function renderCombinedBanner(analysis) {
-  const c = analysis.combined;
+  const c = combinedFor(analysis);
   if (!c) return "";
   const selected = c.recommended || [];
+  const isVote = state.combinedPolicy === "vote";
   const ranking = (c.ranking || []).slice(0, 3).map((item) => `
     <span class="combined-rank-item ${selected.includes(item.track) ? "selected" : ""}" title="${esc(item.reason)}">
       ${trackChip(item.track)}
       <span class="mono">${fmtScore(item.score)}</span>
-      <span>${esc(item.confidence)}</span>
+      <span>${isVote ? `${item.voteCount ?? 0}/3 votes` : esc(item.confidence)}</span>
     </span>`).join("");
+  const methodText = isVote
+    ? "Equal vote: classical recommended, default tentative and fuzzy best each cast one vote; the highest vote-getters win."
+    : "Hard admission from classical logic → missing-data and exception handling from defaults → fuzzy ranking.";
   return `
     <div class="callout combined">
       <div class="callout-icon">C</div>
       <div>
         <div class="combined-header">
           <p class="callout-title">Combined recommendation</p>
+          <div class="combined-policy-toggle" role="group" aria-label="Combined policy">
+            <button type="button" class="combined-policy-btn ${!isVote ? "active" : ""}" data-combined-policy="gated">Gated</button>
+            <button type="button" class="combined-policy-btn ${isVote ? "active" : ""}" data-combined-policy="vote">Equal vote</button>
+          </div>
           ${selected.length ? trackChips(selected, "None") : '<span class="none">No recommendation</span>'}
           ${combinedBadge(c.confidence)}
         </div>
-        <p class="callout-text">Hard admission from classical logic → missing-data and exception handling from defaults → fuzzy ranking. ${esc(c.reason)}.</p>
+        <p class="callout-text">${methodText} ${esc(c.reason)}.</p>
         ${ranking ? `<div class="combined-ranking">${ranking}</div>` : ""}
       </div>
     </div>`;
@@ -266,12 +282,14 @@ function renderTrackCard(track, analysis) {
     true: "Recommended", false: "Not recommended", unknown: "Recommendation unknown",
   });
   const defaultRow = defaultStatusForTrack(analysis, track);
-  const combinedTrack = analysis.combined?.tracks?.[track];
+  const combinedTrack = combinedFor(analysis)?.tracks?.[track];
   const combinedClass = combinedTrack?.selected
     ? combinedTrack.confidence === "tentative" ? "tentative" : "yes"
     : combinedTrack?.candidate ? "neutral" : "no";
   const combinedLabel = combinedTrack?.selected
-    ? combinedTrack.confidence === "tentative" ? "Selected · tentative" : "Selected"
+    ? (state.combinedPolicy === "vote"
+      ? `Selected · ${combinedTrack.voteCount ?? 0}/3`
+      : combinedTrack.confidence === "tentative" ? "Selected · tentative" : "Selected")
     : combinedTrack?.candidate ? "Candidate" : "Excluded";
   const combinedBadgeHtml = combinedTrack
     ? `<span class="badge ${combinedClass}" title="${esc(combinedTrack.reason)}">${esc(combinedLabel)}</span>`
@@ -319,8 +337,10 @@ function renderTrackCard(track, analysis) {
 
 function renderOverview(analysis) {
   const tracks = Object.keys(state.data.trackMeta);
+  const policyName = state.combinedPolicy === "vote" ? "equal vote" : "gated";
   const rows = state.data.students.map((student) => {
     const a = state.data.analyses[student.id];
+    const combined = combinedFor(a);
     const bestScore = a.fuzzy.best.length
       ? `<span class="mono muted" style="margin-left:4px">${fmtScore(a.fuzzy.top_score)}</span>`
       : '<span class="muted">—</span>';
@@ -335,7 +355,7 @@ function renderOverview(analysis) {
         <td><div class="cell-chips">${trackChips(a.classical.recommended, "—")}</div></td>
         <td><div class="cell-chips">${trackChips(a.default.tentative, "—")}</div></td>
         <td><div class="cell-chips">${trackChips(a.fuzzy.best, "—")}${a.fuzzy.best.length ? bestScore : ""}</div></td>
-        <td><div class="cell-chips">${trackChips(a.combined?.recommended || [], "—")}${a.combined ? combinedBadge(a.combined.confidence) : ""}</div></td>
+        <td><div class="cell-chips">${trackChips(combined?.recommended || [], "—")}${combined ? combinedBadge(combined.confidence) : ""}</div></td>
       </tr>`;
   }).join("");
 
@@ -365,7 +385,7 @@ function renderOverview(analysis) {
               <th>Classical · recommended</th>
               <th>Default · tentative</th>
               <th>Fuzzy · best track (score)</th>
-              <th>Combined · final</th>
+              <th>Combined · ${policyName}</th>
             </tr>
           </thead>
           <tbody>${rows}</tbody>
@@ -573,6 +593,7 @@ function defaultAttributeFor(student) {
 }
 
 function snapshotCard(analysis, title, label) {
+  const combined = combinedFor(analysis);
   const defaultBadges = analysis.default.rules
     .filter((rule) => rule.status !== "n/a")
     .map((rule) => {
@@ -602,8 +623,8 @@ function snapshotCard(analysis, title, label) {
         <div class="diff-method-val">${analysis.fuzzy.best.length ? trackChips(analysis.fuzzy.best) : '<span class="muted">None</span>'}${fuzzyScores ? `<span class="mono muted" style="font-size:10.5px">${fuzzyScores}</span>` : ""}</div>
       </div>
       <div class="diff-method-row">
-        <span class="diff-method-label">Combined</span>
-        <div class="diff-method-val">${trackChips(analysis.combined?.recommended || [], "None")}${analysis.combined ? combinedBadge(analysis.combined.confidence) : ""}</div>
+        <span class="diff-method-label">Combined · ${state.combinedPolicy === "vote" ? "vote" : "gated"}</span>
+        <div class="diff-method-val">${trackChips(combined?.recommended || [], "None")}${combined ? combinedBadge(combined.confidence) : ""}</div>
       </div>
     </div>`;
 }
@@ -622,15 +643,18 @@ function diffConclusions(before, after) {
   compareSets("Classical eligible", before.classical.eligible, after.classical.eligible);
   compareSets("Default tentative", before.default.tentative, after.default.tentative);
   compareSets("Fuzzy best", before.fuzzy.best, after.fuzzy.best);
+  const beforeCombined = combinedFor(before);
+  const afterCombined = combinedFor(after);
+  const combinedName = state.combinedPolicy === "vote" ? "Combined equal vote" : "Combined gated";
   compareSets(
-    "Combined recommendation",
-    before.combined?.recommended || [],
-    after.combined?.recommended || []
+    combinedName,
+    beforeCombined?.recommended || [],
+    afterCombined?.recommended || []
   );
-  if (before.combined?.confidence !== after.combined?.confidence) {
+  if (beforeCombined?.confidence !== afterCombined?.confidence) {
     changes.push({
       kind: "changed",
-      text: `Combined confidence: ${before.combined?.confidence || "none"} → ${after.combined?.confidence || "none"} (${after.combined?.reason || ""})`,
+      text: `${combinedName} confidence: ${beforeCombined?.confidence || "none"} → ${afterCombined?.confidence || "none"} (${afterCombined?.reason || ""})`,
     });
   }
 
@@ -873,6 +897,12 @@ function wireEvents() {
 
   const app = $("#app");
   app.addEventListener("click", (event) => {
+    const policyBtn = event.target.closest("[data-combined-policy]");
+    if (policyBtn) {
+      state.combinedPolicy = policyBtn.dataset.combinedPolicy === "vote" ? "vote" : "gated";
+      render();
+      return;
+    }
     const preset = event.target.closest("[data-preset-s10]");
     if (preset) {
       if (state.selectedId !== "S10") state.whatIf = null;
