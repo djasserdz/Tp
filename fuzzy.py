@@ -96,7 +96,6 @@ if __name__ == "__main__":
 
     gaps = coverage_check()
     header = f"coverage gaps: {len(gaps)}\n"
-    print(header)
 
     lines, rows = [header], []
     for s in students:
@@ -108,7 +107,7 @@ if __name__ == "__main__":
 
         ranked = sorted(r, key=lambda t: -r[t]["score"])
         top = r[ranked[0]]["score"]
-        ties = [t for t in ranked if top - r[t]["score"] < 1.0]
+        ties = [t for t in ranked if abs(top - r[t]["score"]) < 1e-9]
         best = "/".join(ties) if top >= 40 else "none (all low)"
         lines.append(f"  -> best track: {best}\n")
         rows.append([s["id"], s["name"]] + [r[t]["score"] for t in INPUTS] + [best])

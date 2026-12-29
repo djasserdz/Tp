@@ -50,26 +50,73 @@ def forward_chain(s, rules):
     return facts
 
 # ---------- 4) Backward chaining (إثبات هدف واحد) ----------
-def prove(goal, s, rules, facts_cache=None):
+def prove(goal, s, rules, cache=None, visiting=None):
     if goal[0] in ("ge", "passed"):
         return status(goal, s, set()) == "true"
+    if cache is None:
+        cache = {}
+    if goal in cache:
+        return cache[goal]
+    if visiting is None:
+        visiting = set()
+    if goal in visiting:
+        return False
+    visiting.add(goal)
     for head, body in rules:
-        if head == goal:
-            return all(prove(a, s, rules) for a in body)
+        if head == goal and all(prove(a, s, rules, cache, visiting) for a in body):
+            visiting.remove(goal)
+            cache[goal] = True
+            return True
+    visiting.remove(goal)
+    cache[goal] = False
     return False
 
-# ---------- 5) التبرير: لماذا فشلت القاعدة؟ ----------
+# ---------- 5) التبرير ثلاثي القيم: لماذا فشلت القاعدة؟ ----------
+def atom_name(atom):
+    if atom[0] == "ge":
+        return f"{atom[1]} >= {atom[2]}"
+    if atom[0] == "passed":
+        return f"passed({atom[1]})"
+    return f"{atom[0]}({atom[1]})"
+
+def atom_status(atom, s, rules, cache=None):
+    if atom[0] in ("ge", "passed"):
+        return status(atom, s, set())
+    if cache is None:
+        cache = {}
+    if atom in cache:
+        return cache[atom]
+    values = []
+    for head, body in rules:
+        if head != atom:
+            continue
+        bst = [atom_status(a, s, rules, cache) for a in body]
+        if all(v == "true" for v in bst):
+            values.append("true")
+        elif any(v == "false" for v in bst):
+            values.append("false")
+        else:
+            values.append("unknown")
+    if "true" in values:
+        result = "true"
+    elif not values or all(v == "false" for v in values):
+        result = "false"
+    else:
+        result = "unknown"
+    cache[atom] = result
+    return result
+
 def explain(s, rules, facts):
     lines = []
     for head, body in rules:
-        if head in facts:
+        if atom_status(head, s, rules) == "true":
             lines.append(f"  [OK]   {head[0]}({head[1]})")
         else:
             blockers = []
             for a in body:
-                st = status(a, s, facts)
+                st = atom_status(a, s, rules)
                 if st != "true":
-                    blockers.append(f"{a[1:]} -> {st}")
+                    blockers.append(f"{atom_name(a)} -> {st}")
             lines.append(f"  [FAIL] {head[0]}({head[1]})  because: " + "; ".join(blockers))
     return "\n".join(lines)
 

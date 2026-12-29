@@ -1,0 +1,57 @@
+=== S01 Djasser (Strong all-round)
+  combined: AI/SE [firm] - Highest fuzzy score among classically eligible tracks
+    * AI  score= 84.5 (firm) - classically eligible (hard admission satisfied); consistent with tentative default
+    * SE  score= 84.5 (firm) - classically eligible (hard admission satisfied); consistent with tentative default
+      SEC score= 67.6 (firm) - classically eligible (hard admission satisfied)
+
+=== S02 Mohamed (Strong grades, missing interest data)
+  combined: AI/SE [firm] - Highest fuzzy score among classically eligible tracks
+    * AI  score= 70.8 (firm) - classically eligible (hard admission satisfied); consistent with tentative default
+    * SE  score= 70.8 (firm) - classically eligible (hard admission satisfied); consistent with tentative default
+      SEC score= 60.2 (firm) - classically eligible (hard admission satisfied)
+
+=== S03 Abdou (Borderline grades)
+  combined: SE [firm] - Highest fuzzy score among classically eligible tracks
+    * SE  score= 67.6 (firm) - classically eligible (hard admission satisfied)
+      SEC score= 50.0 (firm) - classically eligible (hard admission satisfied)
+
+=== S04 hichem (Great coder, weak math)
+  combined: SE [firm] - Highest fuzzy score among classically eligible tracks
+    * SE  score= 84.5 (firm) - classically eligible (hard admission satisfied); consistent with tentative default
+
+=== S05 doudou (Networking strong, security interest)
+  combined: SEC [firm] - Highest fuzzy score among classically eligible tracks
+    * SEC score= 84.5 (firm) - classically eligible (hard admission satisfied)
+
+=== S06 ali (High math but failed prerequisite)
+  combined: SE [firm] - Highest fuzzy score among classically eligible tracks
+    * SE  score= 69.1 (firm) - classically eligible (hard admission satisfied)
+      SEC score= 50.0 (firm) - classically eligible (hard admission satisfied)
+
+=== S07 amar (Strong coder, aversion to teamwork)
+  combined: AI [firm] - Highest fuzzy score among classically eligible tracks
+    * AI  score= 67.6 (firm) - classically eligible (hard admission satisfied)
+      SEC score= 60.2 (firm) - classically eligible (hard admission satisfied)
+
+=== S08 adam (Average everywhere, no clear interest)
+  combined: AI/SE [firm] - Highest fuzzy score among classically eligible tracks
+    * AI  score= 67.6 (firm) - classically eligible (hard admission satisfied)
+    * SE  score= 67.6 (firm) - classically eligible (hard admission satisfied)
+      SEC score= 60.2 (firm) - classically eligible (hard admission satisfied)
+
+=== S09 islem (Low GPA but very high AI interest)
+  combined: none [none] - No classically eligible track and no tentative default fallback
+
+=== S10 taki (Missing skill data (programming unknown))
+  combined: AI [tentative] - Highest fuzzy score among tracks supported tentatively by defaults
+    * AI  score= 84.5 (tentative) - tentative default supports this track with admission not refuted
+
+=== S11 amir (Interest contradicts skills)
+  combined: SE [firm] - Highest fuzzy score among classically eligible tracks
+    * SE  score= 67.6 (firm) - classically eligible (hard admission satisfied)
+
+=== S12 zeyd (Top profile, eligible for all tracks (tie))
+  combined: AI/SE/SEC [firm] - Highest fuzzy score among classically eligible tracks
+    * AI  score= 84.5 (firm) - classically eligible (hard admission satisfied); consistent with tentative default
+    * SE  score= 84.5 (firm) - classically eligible (hard admission satisfied); consistent with tentative default
+    * SEC score= 84.5 (firm) - classically eligible (hard admission satisfied); consistent with tentative default

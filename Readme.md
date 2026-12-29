@@ -14,13 +14,16 @@ track-advisor/
 ├── data/
 │   ├── tracks.json         # tracks: admission rules + fit criteria
 │   └── students.json       # 12 student profiles (edge cases)
-├── classical.py            # Step 2: forward + backward chaining
-├── default_logic.py        # Step 3: default rules + exceptions
-├── fuzzy_logic.py          # Step 4: Mamdani fuzzy system (NumPy only)
-├── run_all.py              # runs the three methods in order
+├── classic.py              # Step 2: forward + backward chaining
+├── default.py              # Step 3: three-valued Reiter-style default engine
+├── fuzzy.py                # Step 4: Mamdani fuzzy system (NumPy only)
+├── combined.py             # Step 5: combined decision layer
+├── app.py                  # local API + dashboard server
+├── ui/                     # interactive dashboard (HTML/CSS/JS)
+├── run_all.py              # runs all four stages in order
 ├── outputs/                # generated logs / csv / json
 ├── report.pdf              # report (<= 6 pages)
-└── README.md
+└── Readme.md
 ```
 
 ## 2. How to run / طريقة التشغيل
@@ -35,13 +38,14 @@ pip install numpy
 python run_all.py
 
 # or step by step / أو خطوة بخطوة
-python classical.py        # -> outputs/classical_log.txt, classical_results.json
-python default_logic.py    # -> outputs/default_log.txt
-python fuzzy_logic.py      # -> outputs/fuzzy_log.txt, fuzzy_scores.csv
+python classic.py        # -> outputs/classical_log.txt, classical_results.json
+python default.py    # -> outputs/default_log.txt
+python fuzzy.py      # -> outputs/fuzzy_log.txt, fuzzy_scores.csv
+python combined.py   # -> outputs/combined_log.txt (final combined decision)
 ```
 
-> `classical.py` creates the `outputs/` folder, so run it first (`run_all.py` already does).
-> الملف `classical.py` ينشئ مجلد `outputs/`، لذلك يُشغَّل أولاً (و`run_all.py` يفعل ذلك).
+> `classic.py` creates the `outputs/` folder, so run it first (`run_all.py` already does).
+> الملف `classic.py` ينشئ مجلد `outputs/`، لذلك يُشغَّل أولاً (و`run_all.py` يفعل ذلك).
 
 ---
 
@@ -87,7 +91,7 @@ A missing value is stored as `null` (`None` in Python). This is intentional: it 
 
 ---
 
-## 4. Step 2 — Classical logic / المنطق الكلاسيكي (`classical.py`)
+## 4. Step 2 — Classical logic / المنطق الكلاسيكي (`classic.py`)
 
 Every condition is strictly **true or false**. Rules are Horn clauses generated from `tracks.json`:
 
@@ -111,37 +115,64 @@ recommended(S, T)  <- eligible(S, T)     AND fit criteria (including interest >=
 
 ---
 
-## 5. Step 3 — Default reasoning / المنطق الافتراضي (`default_logic.py`)
+## 5. Step 3 — Default reasoning / المنطق الافتراضي (`default.py`)
 
-A default rule has the form (Reiter):
+### Classical vs three-valued vs default vs revision
 
-```
-prerequisite : justification
------------------------------
-        conclusion
-```
+- **Classical logic** is monotonic and bivalent: adding true facts never removes a conclusion.
+- **Three-valued logic** keeps `TRUE`, `FALSE`, and `UNKNOWN`: `NOT TRUE = FALSE`, `NOT FALSE = TRUE`, `NOT UNKNOWN = UNKNOWN`. A missing value is `UNKNOWN`, never silently treated as `FALSE`.
+- **Default logic (Reiter)** adds defeasible rules of the form `prerequisite : justification / conclusion`. A rule applies when its prerequisite is known true and its justification (here: no exception is true and the conclusion is not contradicted) is consistent.
+- **Non-monotonicity and belief revision**: adding information can withdraw a previous conclusion. The engine recomputes from scratch on every change and records why each conclusion was derived or withdrawn.
 
-If the prerequisite is **known true** and the justification is **consistent** (nothing proves the opposite), conclude **tentatively**. The conclusion is withdrawn if an exception appears.
-إذا ثبت الشرط المسبق ولم يثبت ما يناقض المبرر، نستنتج **مؤقتاً**، ويُسحب الاستنتاج إذا ظهر استثناء.
+### Three-valued condition semantics
 
-| Rule | Prerequisite (must be known true) | Exception (blocks it) | Tentative conclusion |
+- A prerequisite is satisfied only when **all** its atoms are `TRUE`; a `FALSE` or `UNKNOWN` prerequisite does not fire the rule.
+- An exception blocks only when it is **known `TRUE`**. An `UNKNOWN` exception does not block, but the result reports the uncertainty explicitly.
+- Admission checks use the same three values: a refuted admission blocks the default, unknown admission allows it with a warning, satisfied admission is consistent.
+- Implicit conclusion consistency is enforced: a default cannot derive a conclusion whose negation is already known.
+
+### Explicit contradictions vs default conflicts
+
+- **Type A (default conclusion contradicted)** — a new fact disproves a previously derived default conclusion. The conclusion is withdrawn and affected downstream defaults are recomputed.
+- **Type B (explicit facts contradict each other)** — for example `math = 15` together with `math < 10`, `ge(math, 14)` with `lt(math, 12)`, or both `passed(oop)` and `not passed(oop)`. The knowledge base is marked **inconsistent**, the conflicting facts and their sources are listed, and reasoning is suspended instead of silently choosing one side. Retracting or revising a conflicting fact resumes reasoning.
+- **Competing defaults** are handled by enumerating consistent **extensions** rather than forcing one answer. `credulous` conclusions hold in at least one extension; `skeptical` conclusions hold in every extension.
+
+### Formal extension semantics implemented
+
+For the finite set of defaults, the engine enumerates subsets `S`, builds the grounded closure of explicit facts plus conclusions of defaults in `S` (iterating until no new conclusion appears), and accepts the subset only when:
+
+1. every default in `S` eventually fires (groundedness),
+2. the resulting beliefs are consistent, and
+3. `S` is exactly the set of defaults applicable in the final belief set (prerequisite true, exception not true, admission not refuted, opposite conclusion not true).
+
+Each accepted final belief set is an extension. This is a finite, propositional Reiter-style approximation with explicit justifications and implicit conclusion consistency; it is not a full first-order theorem prover.
+
+| Rule | Prerequisite (must be known true) | Exception (blocks when true) | Tentative conclusion |
 |---|---|---|---|
 | D1 | `programming >= 14` | `teamwork < 5` | SE |
 | D2 | `math >= 14` and `algorithms >= 13` | `interest_ai < 4` | AI |
 | D3 | `networking >= 13` and `programming >= 12` | `interest_sec < 4` | SEC |
 | D4 | `interest_ai >= 9` | `math < 8` | AI |
 
-Every rule is also blocked when the **admission rules of its track are refuted** (a known-false condition), but **not** when they are merely `unknown`. Statuses in the log:
+Legacy statuses in the log remain:
 
-- `TENTATIVE`: concluded by default (note says `consistent` or `admission unknown (missing data)`).
-- `BLOCKED`: withdrawn, with the reason (`exception [...]` or `admission refuted`).
+- `TENTATIVE`: derived by default (reason notes `consistent`, `admission unknown (missing data)`, unknown exceptions, or extension count).
+- `BLOCKED`: withdrawn or contradicted (`exception [...]`, `admission refuted`, conclusion contradicted, or suspended inconsistent KB).
+- `n/a`: prerequisite is not known true.
 
-**Belief revision test / اختبار مراجعة الاعتقاد:** `revision_demo()` takes S10 (programming unknown, default concludes AI), then adds the new fact `programming = 8`. The conclusion is **withdrawn** (`admission refuted`). This demonstrates non-monotonic reasoning.
-عند ظهور معلومة جديدة تناقض الاستنتاج المؤقت، يُسحب الاستنتاج.
+### Engine API and history
+
+- `FactBase(profile)` stores numeric values, passed courses, and explicit assertions with sources; `base_status(atom)` implements three-valued evaluation; `conflicts()` finds literal, numeric-bound, numeric-value, and passed-course contradictions.
+- `DefaultReasoner(profile, tracks, defaults=...)` exposes `extensions`, `credulous`, `skeptical`, `tentative_tracks`, per-rule details (`prerequisite_status`, `exception_status`, `justification_status`, `admission_status`, `applicable`, `conclusion_derived`, `conclusion_withdrawn`, `reason`), `conflicts`, `inconsistent`, `reasoning_suspended`, and `history`.
+- Revision operations: `add_fact(atom, source)`, `retract_fact(atom, source=None)`, `set_value(attr, value, source)`, `clear_value(attr)`, `add_passed(course)`, `remove_passed(course)`, `recompute()`. Every operation triggers recomputation and logs events such as `fact_added`, `fact_updated`, `fact_retracted`, `recomputation`, `contradiction`, `reasoning_suspended`, `contradiction_resolved`, `conclusion_derived`, `conclusion_withdrawn`, `default_applied`, and `default_blocked`.
+- `apply_defaults(student, tracks)` and `st` / `admission_status` remain backward-compatible for the dashboard and legacy logs.
+
+**Belief revision test / اختبار مراجعة الاعتقاد:** `revision_demo()` starts with S10 (programming unknown, D2 tentatively concludes AI), then adds `programming = 8`. Admission becomes refuted, the AI conclusion is withdrawn, and the history records `fact_added → recomputation → conclusion_withdrawn → default_blocked`.
+عند ظهور معلومة جديدة تناقض الاستنتاج المؤقت، يُسحب الاستنتاج ويُعاد الحساب.
 
 ---
 
-## 6. Step 4 — Fuzzy logic / المنطق الضبابي (`fuzzy_logic.py`)
+## 6. Step 4 — Fuzzy logic / المنطق الضبابي (`fuzzy.py`)
 
 Mamdani system, implemented by hand with NumPy (no `scikit-fuzzy`), so every line can be explained. One system per track, same rules for all.
 
@@ -204,20 +235,20 @@ R9–R11 were added after the first run revealed a **gap** in the rule base: a s
 
 (From `outputs/*_log.txt`. Default column lists the tentative conclusions of rules D1–D4.)
 
-| ID | Classical: recommended | Default | Fuzzy: best (score) |
-|---|---|---|---|
-| S01 | AI, SE | SE, AI | AI/SE (84.5) |
-| S02 | none | AI, SE (tentative) | AI/SE (70.8) |
-| S03 | none | none | SE (67.6) |
-| S04 | SE | SE | SE (84.5) |
-| S05 | none | none | SEC (84.5) |
-| S06 | none | AI **blocked** (admission refuted) | AI (84.5) |
-| S07 | none | SE **blocked** (exception `teamwork < 5`) | SE (84.5) |
-| S08 | none | none | AI/SE (67.6) |
-| S09 | none | AI **blocked** (admission refuted) | AI (50.0) |
-| S10 | none | AI (tentative, admission unknown) | AI (84.5) |
-| S11 | none | none | AI/SE (67.6); SEC only 15.5 |
-| S12 | AI, SE, SEC | SE, AI, SEC | AI/SE/SEC (84.5) |
+| ID | Classical: recommended | Default | Fuzzy: best (score) | Combined final |
+|---|---|---|---|---|
+| S01 | AI, SE | SE, AI | AI/SE (84.5) | AI/SE (firm) |
+| S02 | none | AI, SE (tentative) | AI/SE (70.8) | AI/SE (firm) |
+| S03 | none | none | SE (67.6) | SE (firm) |
+| S04 | SE | SE | SE (84.5) | SE (firm) |
+| S05 | none | none | SEC (84.5) | SEC (firm) |
+| S06 | none | AI **blocked** (admission refuted) | AI (84.5) | SE (firm) |
+| S07 | none | SE **blocked** (exception `teamwork < 5`) | SE (84.5) | AI (firm) |
+| S08 | none | none | AI/SE (67.6) | AI/SE (firm) |
+| S09 | none | AI **blocked** (admission refuted) | AI (50.0) | none |
+| S10 | none | AI (tentative, admission unknown) | AI (84.5) | AI (tentative) |
+| S11 | none | none | AI/SE (67.6); SEC only 15.5 | SE (firm) |
+| S12 | AI, SE, SEC | SE, AI, SEC | AI/SE/SEC (84.5) | AI/SE/SEC (firm) |
 
 ---
 
@@ -240,7 +271,22 @@ Concrete evidence in the data / أدلة من البيانات:
 - **S06**: fuzzy gives AI 84.5 although the classical admission rule fails. Fuzzy ranks fit but knows nothing about prerequisite courses.
 - **S11**: fuzzy does not let a high SEC interest compensate for weak networking (SEC = 15.5).
 
-**Suggested combined architecture / بنية مقترحة:** classical logic for admission (hard rules), default logic for missing data and exceptions, fuzzy logic to rank the eligible tracks.
+### Implemented combined decision layer / طبقة القرار المدمجة (`combined.py`)
+
+The suggested architecture is now implemented as a deterministic pipeline:
+
+1. **Classical admission gate** — a track is a *firm* candidate only when its hard admission rule is classically satisfied (`eligible`). Refuted or unknown admission alone is not enough.
+2. **Default missing-data and exception layer** — a track that is not classically eligible can still become a *tentative* candidate when a default rule supports it and admission is not refuted (e.g. S10 → AI because `programming` is unknown). A triggered default exception excludes that track even if classical/fuzzy would allow it (e.g. S07's SE is blocked by `teamwork < 5`).
+3. **Fuzzy ranking** — fuzzy scores rank only the surviving candidates. The highest score wins; exact ties return all tied tracks. Candidates scoring below the fuzzy threshold 40 yield `none`.
+4. **Consistency guard** — if the default knowledge base is inconsistent, the combined decision is suspended (`confidence: blocked`) rather than choosing an arbitrary side.
+
+`combined.decide(student, tracks)` returns `recommended`, `label`, `confidence` (`firm`, `tentative`, `mixed`, `none`, or `blocked`), `ranking`, per-track `tracks` details with a reason, and `reason`. Examples:
+
+- **S06**: AI has the top fuzzy score (84.5) but fails hard admission → excluded; SE wins.
+- **S07**: SE has the top fuzzy score (84.5) and is eligible, but the default exception forbids it → excluded; AI wins.
+- **S09**: no track passes admission and no default fallback applies → `none`.
+- **S10**: hard admission is unknown, D2 gives tentative AI, and fuzzy ranks AI top → `AI (tentative)`.
+- **S10 after `programming = 8`**: all admissions are refuted and defaults are blocked → `none`.
 
 ---
 
@@ -249,7 +295,8 @@ Concrete evidence in the data / أدلة من البيانات:
 - Thresholds in `tracks.json`, the default rules and the membership functions are **design choices**, not learned from data.
 - The fuzzy labels are generous for borderline profiles (e.g. S08, average everywhere, gets 67.6 = high for AI and SE). The label cutoffs (40 / 65) can be tuned.
 - Imputing missing values at the scale midpoint is a simple strategy; S10's SE and SEC scores come from imputed `programming` / `networking`.
-- The default-rule layer is a simplified, rule-by-rule version of Reiter's default logic (no extension computation).
+- The default-rule layer implements finite propositional Reiter-style extension enumeration over the configured defaults. It is a transparent teaching implementation, not a first-order theorem prover; extension enumeration is exponential in the number of defaults (four built-in rules).
+- Contradictory explicit facts suspend default reasoning until a conflicting fact is retracted or revised; there is no automatic truth-maintenance preference between sources.
 
 ## 10. Output files / ملفات المخرجات
 
@@ -257,6 +304,26 @@ Concrete evidence in the data / أدلة من البيانات:
 |---|---|
 | `outputs/classical_log.txt` | per student: eligible, recommended, reason for each failure |
 | `outputs/classical_results.json` | machine-readable classical results |
-| `outputs/default_log.txt` | default rules fired / blocked + belief revision demo |
+| `outputs/default_log.txt` | default rules fired / blocked + belief revision demo and history |
+| `outputs/combined_log.txt` | final combined recommendation, confidence, ranking and per-track reasons |
 | `outputs/fuzzy_log.txt` | coverage check, scores, rules fired, imputed fields |
 | `outputs/fuzzy_scores.csv` | AI / SE / SEC scores and best track per student |
+
+## 11. Interactive UI / واجهة تفاعلية
+
+A local web dashboard is included to explore the experiment visually (no extra dependencies):
+
+```bash
+python3 app.py
+# open http://127.0.0.1:8000
+```
+
+It provides:
+- **Profile explorer**: all 12 students with edge-case labels and missing-value badges.
+- **Combined recommendation banner**: the final combined decision with `firm` / `tentative` confidence, top ranked candidates and track-level reasons.
+- **Cross-method comparison**: classical / default / fuzzy / combined conclusions per track and an all-profiles matrix.
+- **Rule inspection**: three-valued condition traces for classical logic, default rule cards, and fuzzy fired-rule strengths.
+- **What-if / belief revision lab**: edit any attribute (or mark it unknown) and re-run all engines plus the combined decision live; includes the classic `S10 programming = 8` demonstration (combined result changes from tentative AI to none).
+- **Light / dark theme** and responsive layout.
+
+Port can be changed with `PORT=8080 python3 app.py`.
